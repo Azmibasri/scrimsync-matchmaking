@@ -107,11 +107,11 @@ app.post('/api/matchmaking/pair', async (req, res) => {
     );
 
     if (candRes.rows.length === 0) {
-      const uid = await resolveUserId(conn, 101);
+      const userId = await resolveUserId(conn, 101);
       await conn.execute(
         `INSERT INTO Antrean_Matchmaking (id_pengguna, role_pilihan, mmr_saat_ini, status_antrean)
-         VALUES (:uid, 'JUNGLER', 1640, 'MENUNGGU')`,
-        { uid }
+         VALUES (:userId, 'JUNGLER', 1640, 'MENUNGGU')`,
+        { userId }
       );
       candRes = await conn.execute(
         `SELECT id_pengguna, role_pilihan, mmr_saat_ini FROM Antrean_Matchmaking
@@ -137,10 +137,10 @@ app.post('/api/matchmaking/pair', async (req, res) => {
     if (countRes.rows[0].CNT < 2) {
       const partnerRes = await conn.execute(
         `SELECT id_pengguna FROM Pengguna
-         WHERE role_sistem = 'PEMAIN' AND id_pengguna <> :uid
+         WHERE role_sistem = 'PEMAIN' AND id_pengguna <> :userId
            AND (cooldown_hingga IS NULL OR cooldown_hingga <= SYSDATE)
          FETCH FIRST 1 ROWS ONLY`,
-        { uid: ID_PENGGUNA }
+        { userId: ID_PENGGUNA }
       );
       if (partnerRes.rows.length > 0) {
         await conn.execute(
@@ -229,10 +229,10 @@ app.post('/api/matches/:id/ready', async (req, res) => {
     const targetPart = await conn.execute(
       `SELECT id_partisipan FROM Partisipan_Match
        WHERE id_sesi = :idSesi
-       ORDER BY CASE WHEN id_pengguna = :uid THEN 0 ELSE 1 END,
+       ORDER BY CASE WHEN id_pengguna = :userId THEN 0 ELSE 1 END,
                 CASE WHEN status_konfirmasi = 'PENDING' THEN 0 ELSE 1 END
        FETCH FIRST 1 ROWS ONLY`,
-      { idSesi, uid: Number(req.body.id_pengguna) || 0 }
+      { idSesi, userId: Number(req.body.id_pengguna) || 0 }
     );
 
     if (targetPart.rows.length > 0) {
@@ -444,3 +444,7 @@ initPool().then(() => {
     console.log(`Server ScrimSync berjalan di http://localhost:${PORT}`);
   });
 });
+
+
+
+
